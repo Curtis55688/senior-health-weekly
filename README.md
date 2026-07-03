@@ -3,6 +3,15 @@
 依據《[銀髮健康知識平台規格書](銀髮健康知識平台規格書.md)》開發的 MVP，**全程零費用**：
 無伺服器、無付費 API、無付費 TTS、可部署到免費靜態網站空間。
 
+## 🌐 正式網址（GitHub Pages）
+
+- **長輩端 App**：https://curtis55688.github.io/senior-health-weekly/
+- **審核後台**：https://curtis55688.github.io/senior-health-weekly/admin.html
+- 程式碼：https://github.com/Curtis55688/senior-health-weekly
+
+用手機瀏覽器開啟後選「加入主畫面」，即可像 App 一樣使用。
+每週更新後執行 `git push origin main && git subtree push --prefix app origin gh-pages` 重新發布。
+
 ## 免費方案對照
 
 | 規格項目 | 付費做法 | 本專案的免費做法 |
