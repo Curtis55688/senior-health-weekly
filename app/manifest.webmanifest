@@ -1,0 +1,14 @@
+{
+  "name": "銀髮樂活健康誌",
+  "short_name": "樂活健康誌",
+  "description": "專為長輩設計的健康知識閱讀與聆聽平台",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAF6EF",
+  "theme_color": "#FAF6EF",
+  "lang": "zh-Hant",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
