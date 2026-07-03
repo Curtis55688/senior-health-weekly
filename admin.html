@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-font="std">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>管理後台 — 銀髮樂活健康誌</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>body { padding-bottom: 24px; }</style>
+</head>
+<body>
+  <main id="app"><div class="loading">審核資料載入中…</div></main>
+
+  <script>
+  /* ============================================================
+     管理者審核後台（免費版）
+     - AI 初審：自動偵測誇大用語、檢查來源與必要欄位
+     - 人工終審：核可 / 退回，狀態存在管理者裝置的 localStorage
+     ============================================================ */
+  'use strict';
+
+  // 規格 3.1/3.2：來源白名單網域與誇大用語紅旗
+  const WHITELIST_DOMAINS = [
+    'hpa.gov.tw', 'cdc.gov.tw', 'fda.gov.tw', 'mohw.gov.tw',
+    'ntuh.gov.tw', 'vghtpe.gov.tw', 'cgmh.org.tw', 'mmh.org.tw',
+    'tada2002.org.tw', 'jtf.org.tw', 'nutri.jtf.org.tw', 'ths.org.tw',
+    'tssm.org.tw', 'cda.org.tw',
+    'who.int', 'cdc.gov', 'nih.gov', 'mayoclinic.org', 'health.harvard.edu'
+  ];
+  const RED_FLAGS = ['根治', '神效', '百分之百', '一招', '醫生不告訴你', '保證治好', '奇蹟', '排毒神器'];
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('lhz.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { localStorage.setItem('lhz.' + k, JSON.stringify(v)); }
+  };
+
+  function fullText(a) {
+    return [a.title, ...a.keyPoints, ...a.sections.flatMap(s => [s.h, ...s.p]),
+            a.expert, ...a.podcast.map(l => l.t)].join('\n');
+  }
+
+  // AI 初審：紅旗用語 + 來源檢查
+  function autoReview(a) {
+    const issues = [];
+    const text = fullText(a);
+    RED_FLAGS.forEach(w => {
+      // 「醫生不告訴你」若是在「提醒讀者別信這種標題」的脈絡屬教育性引用，仍列出供人工判斷
+      if (text.includes(w)) issues.push(`偵測到誇大/警示用語：「${w}」（請人工確認是否為教育性引用）`);
+    });
+    if (!a.sources || a.sources.length < 2) issues.push('來源少於 2 個，未達交叉驗證標準');
+    (a.sources || []).forEach(s => {
+      const okDomain = WHITELIST_DOMAINS.some(d => (s.url || '').includes(d));
+      if (!okDomain) issues.push(`來源「${s.name}」不在白名單網域：${s.url}`);
+    });
+    if (!a.expert) issues.push('缺少「醫師怎麼說」段落');
+    if (!a.podcast || a.podcast.length < 8) issues.push('Podcast 腳本過短');
+    const wordCount = a.sections.reduce((n, s) => n + s.p.join('').length, 0);
+    if (wordCount < 500) issues.push(`正文僅約 ${wordCount} 字，低於規格`);
+    return issues;
+  }
+
+  function statusOf(id) { return store.get('review', {})[id] || 'pending'; }
+  function setStatus(id, st) {
+    const m = store.get('review', {});
+    m[id] = st;
+    store.set('review', m);
+    render();
+  }
+  window.setStatus = setStatus;
+
+  let week = null, articles = [];
+
+  async function load() {
+    const idx = await (await fetch('data/weeks.json')).json();
+    week = idx.weeks.find(w => w.id === idx.current);
+    articles = await Promise.all(
+      week.articleIds.map(aid => fetch(`data/${week.id}/${aid}.json`).then(r => r.json()))
+    );
+    render();
+  }
+
+  function render() {
+    const okCount = articles.filter(a => statusOf(a.id) === 'ok').length;
+    document.getElementById('app').innerHTML = `
+      <h1 class="page-title">📋 內容審核後台</h1>
+      <p class="page-sub">${week.label}．共 ${articles.length} 篇，已核可 ${okCount} 篇。
+        全部核可後即可發布（免費版：內容為靜態檔案，發布＝把 app 資料夾部署上線）。</p>
+      ${articles.map(a => {
+        const issues = autoReview(a);
+        const st = statusOf(a.id);
+        const stLabel = { pending: '⏳ 待審核', ok: '✅ 已核可', rejected: '⛔ 已退回' }[st];
+        return `
+        <article class="card admin-item ${st}">
+          <div class="card-body">
+            <div class="status-tag">${stLabel}</div>
+            <h2 class="card-title">${a.title}</h2>
+            <div style="font-size:0.8rem;color:#4A4A44">分類：${a.category}．來源：${a.sources.map(s => s.name).join('、')}</div>
+            <div class="admin-flags ${issues.length ? '' : 'clean'}">
+              ${issues.length
+                ? '<b>AI 初審發現：</b><br>' + issues.map(i => '• ' + i).join('<br>')
+                : '✅ AI 初審通過：無誇大用語，來源 ≥2 且皆在白名單。'}
+            </div>
+            <div class="card-actions" style="justify-content:flex-start;flex-wrap:wrap">
+              <button onclick="window.open('index.html#/article/${week.id}/${a.id}','_blank')">👁 預覽文章</button>
+              <button onclick="window.open('index.html#/player/${week.id}/${a.id}','_blank')">🎧 試聽 Podcast</button>
+              <button class="primary" onclick="setStatus('${a.id}','ok')">✅ 核可</button>
+              <button style="background:#FDECEA;color:#7A1F1F" onclick="setStatus('${a.id}','rejected')">⛔ 退回</button>
+            </div>
+          </div>
+        </article>`;
+      }).join('')}
+      <p class="disclaimer">退回的文章請修改 data/${week.id}/ 內對應的 JSON 檔後重新審核。<br>
+      重生 Podcast＝修改 JSON 內 podcast 腳本即可，語音由裝置即時合成，無需重新產檔。</p>
+    `;
+  }
+
+  load();
+  </script>
+</body>
+</html>

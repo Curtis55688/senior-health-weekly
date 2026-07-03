@@ -1,0 +1,292 @@
+/* ============================================================
+   銀髮樂活健康誌 — 樣式
+   設計原則：大字、高對比（WCAG AAA）、56px 以上觸控區、極簡
+   ============================================================ */
+
+:root {
+  --bg: #FAF6EF;          /* 米白底，降低眩光 */
+  --ink: #262626;         /* 深色文字，對比約 13:1（AAA）*/
+  --ink-soft: #4A4A44;
+  --card: #FFFFFF;
+  --line: #E3DCCB;
+  --accent: #1F5E3D;      /* 深綠主色 */
+  --accent-ink: #FFFFFF;
+  --shadow: 0 2px 8px rgba(60, 50, 20, 0.10);
+  --radius: 18px;
+}
+
+/* 三段字體：標準 22px / 大 26px / 特大 30px，全站以 rem 縮放 */
+html[data-font="std"] { font-size: 22px; }
+html[data-font="big"] { font-size: 26px; }
+html[data-font="xl"]  { font-size: 30px; }
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  line-height: 1.75;
+  -webkit-text-size-adjust: 100%;
+}
+
+body { padding-bottom: 108px; /* 留空間給底部分頁列 */ }
+
+button {
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  border: none;
+  border-radius: var(--radius);
+  min-height: 56px;
+  min-width: 56px;
+  padding: 10px 18px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+button:active { transform: scale(0.98); }
+button.primary { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+
+a { color: #14532D; word-break: break-all; }
+
+.loading { padding: 48px 24px; text-align: center; color: var(--ink-soft); }
+
+#app { max-width: 720px; margin: 0 auto; padding: 16px; }
+
+/* ---------------- 底部分頁列 ---------------- */
+#tabbar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  display: flex;
+  background: var(--card);
+  border-top: 2px solid var(--line);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  z-index: 50;
+}
+#tabbar.hidden { display: none; }
+.tab-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 72px;
+  margin: 0 4px;
+  box-shadow: none;
+  background: transparent;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  border-radius: 14px;
+}
+.tab-btn .tab-icon { font-size: 1.3rem; line-height: 1.2; }
+.tab-btn.active { background: #E8F2EA; color: var(--accent); }
+
+/* ---------------- 首頁 ---------------- */
+.page-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  margin: 8px 4px 4px;
+  line-height: 1.4;
+}
+.page-sub { margin: 0 4px 16px; color: var(--ink-soft); font-size: 0.85rem; }
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.card-cover { display: block; width: 100%; height: auto; }
+.card-body { padding: 14px 18px 16px; }
+.chip {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 14px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+.card-title {
+  font-size: 1.12rem;
+  font-weight: 800;
+  margin: 2px 0 10px;
+  line-height: 1.45;
+}
+.read-badge { color: var(--accent); font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; }
+.card-actions { display: flex; gap: 12px; justify-content: flex-end; }
+.card-actions button { flex: 1; max-width: 200px; font-weight: 700; }
+
+/* ---------------- 文章頁 ---------------- */
+.article-toolbar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+  background: var(--bg);
+  z-index: 40;
+}
+.article-toolbar button { flex: 1; font-weight: 700; font-size: 0.9rem; }
+
+.article h1 { font-size: 1.35rem; line-height: 1.45; margin: 14px 4px 10px; }
+.article .meta { margin: 0 4px 12px; color: var(--ink-soft); font-size: 0.8rem; }
+
+.keypoints {
+  background: #FFF9E8;
+  border: 2px solid #E8D9A8;
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin: 16px 0;
+}
+.keypoints h2 { font-size: 1.05rem; margin: 0 0 8px; }
+.keypoints li { margin-bottom: 10px; font-weight: 600; }
+
+.article h2.sec { font-size: 1.15rem; margin: 28px 4px 8px; color: #14432E; }
+.article p { margin: 0 4px 16px; }
+
+.expert {
+  background: #EAF3EE;
+  border-left: 8px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 14px 18px;
+  margin: 24px 0;
+}
+.expert h2 { font-size: 1.02rem; margin: 0 0 6px; }
+
+.sources {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin: 24px 0;
+  font-size: 0.85rem;
+}
+.sources h2 { font-size: 0.95rem; margin: 0 0 6px; }
+.sources li { margin-bottom: 6px; }
+
+.disclaimer {
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  border-top: 2px dashed var(--line);
+  padding: 16px 8px 8px;
+  margin-top: 28px;
+}
+
+.listen-cta { width: 100%; margin: 10px 0 4px; font-size: 1.05rem; }
+
+.illus { display: block; width: 100%; height: auto; border-radius: var(--radius); margin: 8px 0 16px; }
+.illus-note { text-align: right; color: var(--ink-soft); font-size: 0.72rem; margin: -10px 6px 16px; }
+
+/* ---------------- 字體大小選單 ---------------- */
+.font-panel {
+  position: fixed;
+  inset: 0;
+  background: rgba(30,25,15,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+.font-panel .panel-box {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 24px;
+  width: min(90vw, 420px);
+}
+.font-panel h2 { margin: 0 0 14px; font-size: 1.1rem; }
+.font-panel button { display: block; width: 100%; margin-bottom: 12px; font-weight: 700; }
+.font-panel button.selected { background: var(--accent); color: #fff; }
+
+/* ---------------- 播放器 ---------------- */
+.player { text-align: center; }
+.player .now-title { font-size: 1.1rem; font-weight: 800; margin: 10px 0 4px; line-height: 1.5; }
+.player .ep-count { color: var(--ink-soft); font-size: 0.8rem; margin-bottom: 10px; }
+
+.caption-box {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  min-height: 9rem;
+  padding: 18px 20px;
+  margin: 10px 0 18px;
+  text-align: left;
+}
+.caption-box .speaker { font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+.caption-box .line { font-size: 1.05rem; }
+
+.play-big {
+  width: 128px; height: 128px;
+  border-radius: 50%;
+  font-size: 2.6rem;
+  background: var(--accent);
+  color: #fff;
+  margin: 6px auto 14px;
+  display: flex; align-items: center; justify-content: center;
+}
+.player-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
+.player-row button { font-weight: 700; font-size: 0.9rem; }
+.tts-note { color: var(--ink-soft); font-size: 0.75rem; margin-top: 10px; }
+
+/* ---------------- Podcast 頁 ---------------- */
+.mix-card {
+  background: linear-gradient(135deg, #1F5E3D, #2E7D54);
+  color: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px;
+  margin-bottom: 24px;
+}
+.mix-card h2 { margin: 0 0 6px; font-size: 1.2rem; }
+.mix-card p { margin: 0 0 14px; font-size: 0.88rem; }
+.mix-card button { width: 100%; background: #fff; color: #14432E; font-weight: 800; font-size: 1.05rem; }
+
+.ep-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.ep-item .ep-no {
+  flex: none;
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: #E8F2EA;
+  color: var(--accent);
+  font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+.ep-item .ep-title { flex: 1; font-weight: 700; font-size: 0.95rem; line-height: 1.5; }
+.ep-item button { flex: none; font-weight: 700; }
+
+/* ---------------- 歷史文章 ---------------- */
+.month-head { font-size: 1.05rem; font-weight: 800; margin: 20px 4px 10px; color: #14432E; }
+.week-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  font-weight: 700;
+}
+
+/* ---------------- 管理後台 ---------------- */
+.admin-item { border-left: 10px solid var(--line); }
+.admin-item.ok { border-left-color: #2E7D54; }
+.admin-item.rejected { border-left-color: #B03A2E; }
+.admin-flags { background: #FDECEA; border-radius: 12px; padding: 10px 14px; font-size: 0.8rem; margin: 8px 0; }
+.admin-flags.clean { background: #EAF3EE; }
+.status-tag { font-weight: 800; font-size: 0.8rem; }
+
+@media (min-width: 600px) {
+  .card-actions button { max-width: 240px; }
+}
